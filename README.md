@@ -2,7 +2,7 @@
 
 A playful monthly competition for two partners with opposite energy cycles. Each player earns points for exercise, quizzes, cooking for the other and finishing personal tasks. The app should motivate, never punish: nothing takes points away.
 
-**Status:** database, login and Daily log built. Next: put it online, then Quizzes, Summary and Metrics.
+**Status:** online with login, Daily log and Quizzes. Next: 2-day test, launch on January 1, 2027, then Summary and Metrics.
 
 | Player | Color |
 |---|---|
@@ -99,7 +99,7 @@ Each quiz has 2 easy (2 points), 2 medium (3 points) and 1 hard (5 points) quest
 - [ ] Set up GitHub, Supabase and Vercel
 - [ ] Build logins and Daily log, then Quizzes, Summary and Metrics
 - [ ] Write and check the first month of questions
-- [ ] Launch and run a 3-day trial
+- [ ] Launch and run a 2-day trial
 - [ ] Review after one month
 
 ## Later

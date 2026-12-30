@@ -23,6 +23,7 @@ const SPORTS = 'Running,Treadmill,Trail running,Track running,Walking,Hiking,Cyc
 const el = id => document.getElementById(id), app = el('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const blank = () => ({ ex: null, bf: false, ml: false, pause: false, sp: [], tk: [0, 1, 2].map(() => ({ title: '', done: false })), quiz: 0 });
+let played = { ready: () => false }, qz = null, busy = false, quizMsg = '';
 let me = null, tab = 'log', day = today(), week = monday(day), seen = day, days = {}, status = '', loadId = 0;
 const D = d => days[d] || (days[d] = blank());
 const parts = d => d.pause ? { ex: 0, me: 0, ta: 0, quiz: 0 } : { ex: d.ex ? 30 : 0, me: d.bf * 8 + d.ml * 12, ta: d.tk.every(t => t.done && t.title.trim()) ? 15 : 0, quiz: d.quiz };
@@ -37,6 +38,16 @@ async function load() {
   const [logs, sports, tasks, scores] = await Promise.all([
     get('daily_logs', 'day,exercised,breakfast,lunch_or_dinner,paused'), get('exercise_entries', 'id,day,sport,minutes'),
     get('tasks', 'day,position,title,done'), get('daily_scores', 'day,trivia,early_trivia,math')]);
+  const day0 = (table, cols) => db.from(table).select(cols).eq('day', t).then(must);
+  const [tries, answers, points, mine] = await Promise.all([
+    day0('quiz_attempts', 'player_id,kind,finished_at,duration_seconds'), day0('quiz_answers', 'player_id,kind,position,correct'),
+    day0('daily_scores', 'player_id,trivia,early_trivia,math'), day0('daily_questions', 'player_id,kind')]);
+  played = { ready: k => mine.filter(x => x.player_id === me && x.kind === k).length === 5 };
+  tries.forEach(a => {
+    const p = points.find(x => x.player_id === a.player_id) || {};
+    played[a.player_id + a.kind] = { ...a, early: p.early_trivia > 0, points: a.kind === 'trivia' ? p.trivia + p.early_trivia : p.math,
+      marks: answers.filter(x => x.player_id === a.player_id && x.kind === a.kind).sort((x, y) => x.position - y.position).map(x => x.correct) };
+  });
   if (id !== loadId || dirty.size || saving) return;
   days = {};
   logs.forEach(r => Object.assign(D(r.day), { ex: r.exercised, bf: r.breakfast, ml: r.lunch_or_dinner, pause: r.paused }));
@@ -128,8 +139,55 @@ function log() {
    ${d.tk.map((t, k) => `<div class="task"><input id="tk${k}" data-tk="${k}" value="${esc(t.title)}" placeholder="Task ${k + 1}" maxlength="80" aria-label="Task ${k + 1}" ${off}><button class="chk" role="checkbox" data-a="tk" data-v="${k}" aria-checked="${t.done}" aria-label="Task ${k + 1} completed" ${off}><i>${tick}</i>Completed</button></div>`).join('')}</div>`}
   <div class="card row"><div class="grow"><h3>Use a pause day</h3><p class="mut">For busy or sick days. ${3 - used} of 3 left ${monthStart(day) === monthStart(t) ? 'this month' : 'in ' + fmt(day, { month: 'long' })}.</p></div><button class="sw" role="switch" data-a="pause" aria-checked="${d.pause}" ${!open || (!d.pause && used >= 3) ? 'disabled' : ''} aria-label="Pause this day"></button></div>`;
 }
-const soon = t => () => head(t) + '<div class="card"><h3>Coming soon</h3><p class="mut">This tab is not built yet. Your Daily log is already counting.</p></div>';
-const SCREENS = { log, quizzes: soon('Quizzes'), metrics: soon('Metrics'), summary: soon('Summary') };
+const soon = t => () => head(t) + '<div class="card"><h3>Coming soon</h3><p class="mut">This tab is not built yet. Your Daily log and quizzes are already counting.</p></div>';
+
+/* ---------- quizzes: the server keeps the time and the answers ---------- */
+const LEVEL = { easy: 2, medium: 3, hard: 5 }, NAME = { trivia: 'Trivia', math: 'Math' };
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const clock = ts => new Date(ts).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
+const elapsed = () => Math.max(0, (Date.now() - Date.parse(qz.started)) / 1000);
+const bars = m => [0, 1, 2, 3, 4].map(k => `<i class="${m[k] === true ? 'g' : m[k] === false ? 'b' : ''}"></i>`).join('');
+const msg = () => quizMsg ? `<p class="err" role="alert" style="margin:0 4px 12px">${esc(quizMsg)}</p>` : '';
+function quizzes() { return head('Quizzes') + msg() + (qz ? question() : quizCard('trivia') + quizCard('math')); }
+function question() {
+  const q = qz.list[qz.i], tr = qz.kind === 'trivia', x = qz.result, off = busy ? 'disabled' : '';
+  return `<div class="card"><div class="row"><b class="grow">${NAME[qz.kind]} · ${qz.i + 1} of 5</b><span class="num mut" id="tm">${mmss(elapsed())}</span><button class="link" data-a="quit" style="color:var(--mut)">Close</button></div>
+  <div class="steps">${qz.list.map((y, k) => `<i class="${y.correct === true ? 'g' : y.correct === false ? 'b' : k === qz.i ? 'n' : ''}"></i>`).join('')}</div>
+  <p class="mut" style="margin-top:18px">${esc(q.topic)} · ${q.difficulty[0].toUpperCase() + q.difficulty.slice(1)} · ${LEVEL[q.difficulty]} points</p><p class="q" style="margin-top:6px">${esc(q.prompt)}</p>
+  ${tr ? (qz.answer != null ? `<div class="ans"><span class="mut">Answer</span><b>${esc(qz.answer)}</b></div><p style="font-weight:600;margin-bottom:10px">Did you answer correctly?</p><div class="two"><button class="big alt" data-a="mark" data-v="0" ${off}>No</button><button class="big" data-a="mark" data-v="1" ${off}>Yes</button></div>`
+    : `<p class="mut" style="margin-bottom:14px">Say your answer out loud, then check it.</p><button class="big" data-a="reveal" ${off}>Show the answer</button>`)
+    : q.options.map((o, k) => { const n = k + 1, ok = x && n === x.correct_option, no = x && n === x.chosen && !ok; return `<button class="opt ${ok ? 'ok' : no ? 'no' : ''}" data-a="opt" data-v="${n}" ${x ? 'disabled style="opacity:1"' : off}>${esc(o)}${ok ? '<span>Correct answer</span>' : no ? '<span>Your answer</span>' : ''}</button>`; }).join('')
+      + (x ? `<p class="mut" style="margin:10px 0 16px">${esc(x.explanation || '')}</p><button class="big" data-a="next">${qz.i === 4 ? 'See your score' : 'Next question'}</button>` : '')}</div>`;
+}
+function quizCard(k) {
+  const a = played[me + k], done = a && a.finished_at, on = me === 'C' ? 'M' : 'C', o = played[on + k], right = done ? a.marks.filter(Boolean).length : 0;
+  return `<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">${NAME[k]}</h2><p class="mut">${k === 'trivia' ? '5 questions, answered out loud' : '4 high school and 1 GMAT style, multiple choice'}</p></div>${done ? `<span class="num" style="font-size:30px">${a.points}</span><span class="mut">pts</span>` : ''}</div>
+  ${done ? `<div class="steps" style="margin:14px 0">${bars(a.marks)}</div><p>${right} of 5 correct in ${mmss(a.duration_seconds)}, finished at ${clock(a.finished_at)}.</p><p class="mut">${k === 'trivia' ? (a.early ? 'Includes +5 for finishing before noon. ' : 'Finished after noon, so no early bonus. ') : ''}${right < 5 ? 'Missed questions come back next month.' : 'A perfect round.'}</p>`
+    : D(today()).pause ? '<p class="mut" style="margin-top:12px">Today is paused.</p>'
+    : !played.ready(k) ? '<p class="mut" style="margin-top:12px">There are no questions for today yet.</p>'
+    : `<ul class="mut" style="padding-left:18px;margin:12px 0 16px"><li>Up to 15 points</li><li>${k === 'trivia' ? '+5 if you finish before noon, New York time' : 'Any time today, aim for under 10 minutes'}</li><li>The timer keeps running if you close it. Finish before midnight to earn points.</li></ul><button class="big" data-a="start" data-v="${k}" ${busy ? 'disabled' : ''}>${a ? 'Continue' : 'Start'} ${k}</button>`}
+  <p class="mut" style="margin-top:14px"><span class="${on}"><i class="dot"></i></span>${on} ${o && o.finished_at ? `scored ${o.points} points` : o ? 'is playing' : "hasn't played yet"}</p></div>`;
+}
+const rpc = (f, args) => db.rpc(f, args).then(must);
+async function openQuiz(kind) {
+  const r = await rpc('start_quiz', { p_kind: kind }), i = r.questions.findIndex(q => q.correct === null);
+  qz = r.finished_at || i < 0 ? null : { kind, started: r.started_at, list: r.questions, i, answer: null, result: null };
+  if (!qz) await load();
+}
+// One tap at a time. After an error, ask the server where the quiz stands.
+async function act(fn) {
+  if (busy) return;
+  busy = true; quizMsg = ''; draw();
+  try { await fn(); } catch (e) {
+    console.error(e);
+    quizMsg = e.code === 'P0001' ? e.message + '.' : 'Could not connect. Try again.';
+    if (qz && e.code === 'P0001') { const k = qz.kind; qz = null; try { await openQuiz(k); quizMsg = ''; } catch (e2) { console.error(e2); } }
+  }
+  busy = false; draw();
+}
+async function advance() { if (qz.i === 4) { qz = null; await load(); } else { qz.i++; qz.answer = qz.result = null; } }
+setInterval(() => { const e = el('tm'); if (e && qz) e.textContent = mmss(elapsed()); }, 1000);
+const SCREENS = { log, quizzes, metrics: soon('Metrics'), summary: soon('Summary') };
 const IC = { log: '<path d="M5 4h14v17H5zM9 2.5h6v3H9zM8.5 13l2.5 2.5 4.500-5"/>', quizzes: '<circle cx="12" cy="12" r="9.5"/><path d="M9 9.5a3 3 0 1 1 4.3 2.7c-.9.5-1.3 1-1.3 2M12 17v.2"/>', metrics: '<path d="M4 20V11M10 20V4M16 20v-7M21 20V8"/>', summary: '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5"/>' };
 function draw() {
   if (!me) return;
@@ -157,6 +215,12 @@ const go = {
   tk(v) { const t = D(day).tk[v]; t.done = !t.done; saveTask(day, +v); },
   pause() { D(day).pause = !D(day).pause; saveLog(day, 'pause'); },
   pick(v, b) { const k = +b.dataset.k, s = D(day).sp[k]; s.sport = v; saveSport(day, s); draw(); if (!s.minutes) el('mn' + k).focus(); return 1; },
+  start(v) { act(() => openQuiz(v)); return 1; },
+  quit() { qz = null; quizMsg = ''; reload(); return 1; },
+  reveal() { act(async () => { qz.answer = await rpc('reveal_trivia', { p_position: qz.i + 1 }); }); return 1; },
+  mark(v) { act(async () => { await rpc('mark_trivia', { p_position: qz.i + 1, p_correct: v === '1' }); qz.list[qz.i].correct = v === '1'; await advance(); }); return 1; },
+  opt(v) { act(async () => { const r = await rpc('answer_math', { p_position: qz.i + 1, p_option: +v }); qz.result = { ...r, chosen: +v }; qz.list[qz.i].correct = r.correct; }); return 1; },
+  next() { act(advance); return 1; },
   retry() { setStatus('Saving…'); flush(); return 1; },
   reload() { reload(); return 1; },
   async out() { await flush(); if (dirty.size && !confirm('Some changes are not saved. Sign out anyway?')) return; dirty.clear(); await db.auth.signOut({ scope: 'local' }); }
@@ -196,7 +260,8 @@ app.addEventListener('submit', async e => {
 function wake() {
   if (!me || dirty.size || saving) return;
   const t = today();
-  if (t !== seen) { if (day === seen) day = t; week = monday(day); seen = t; } else if (app.contains(document.activeElement) && document.activeElement.matches('input')) return;
+  if (busy) return;
+  if (t !== seen) { qz = null; quizMsg = ''; if (day === seen) day = t; week = monday(day); seen = t; } else if (app.contains(document.activeElement) && document.activeElement.matches('input')) return;
   reload();
 }
 document.addEventListener('visibilitychange', () => document.hidden ? dirty.size && flush() : wake());
@@ -220,5 +285,5 @@ async function start() {
   }
   await reload();
 }
-db.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && me) { me = null; days = {}; dirty.clear(); status = ''; tab = 'log'; login(); } });
+db.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && me) { me = null; days = {}; dirty.clear(); status = ''; tab = 'log'; qz = null; quizMsg = ''; login(); } });
 start();
