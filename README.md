@@ -2,7 +2,7 @@
 
 A playful monthly competition for two partners with opposite energy cycles. Each player earns points for exercise, quizzes, cooking for the other and finishing personal tasks. The app should motivate, never punish: nothing takes points away.
 
-**Status:** definition and clickable mockup done. Next: data plan, then build.
+**Status:** database, login and Daily log built. Next: put it online, then Quizzes, Summary and Metrics.
 
 | Player | Color |
 |---|---|
@@ -16,7 +16,9 @@ A playful monthly competition for two partners with opposite energy cycles. Each
 
 ## Files
 
-- `index.html`: the clickable mockup. Open it in a browser. All data is invented, "today" is fixed at December 30, 2026, and changes stay in that browser.
+- `index.html`, `app.js`, `styles.css`: the app. `vendor/` holds the Supabase library.
+- `supabase/migrations/`: the database tables, permissions and point rules.
+- `mockup.html`: the approved clickable mockup. Open it in a browser. All data is invented, "today" is fixed at December 30, 2026, and changes stay in that browser.
 - `README.md`: this file, the source of truth for the build.
 
 ## Planned stack
