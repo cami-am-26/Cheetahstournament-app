@@ -47,7 +47,7 @@ Each quiz has 2 easy (2 points), 2 medium (3 points) and 1 hard (5 points) quest
 **Weekly bonuses**
 
 - **Consistency, +5:** exercise on 5 of 7 days.
-- **Improvement, +5:** complete more activities than your own previous week, or stay above 90%.
+- **Improvement, +5:** complete more activities than your own previous week, or reach 90% or more.
 
 ## Tabs
 
@@ -67,8 +67,9 @@ Each quiz has 2 easy (2 points), 2 medium (3 points) and 1 hard (5 points) quest
 ## Rules
 
 - A day ends at midnight, New York time. Weeks run Monday to Sunday.
-- Entries can be corrected through the Monday after the week ends.
-- Entries for a month close at the end of the 1st of the next month. The winner is announced on the 2nd. Scores restart from 0 each month.
+- Quizzes can only be played on their own day.
+- Daily log entries can be corrected through the Monday after the week ends.
+- Entries for a month close at the end of the 1st of the next month. The winner is announced on the 2nd. In a tie, both win. Scores restart from 0 each month.
 - A weekly bonus counts in the month when that week ends.
 - Each player has 3 pause days a month. A pause day earns no points and lowers that week's exercise target by one (5 of 7 becomes 4 of 6). Improvement uses the average per day that wasn't paused.
 - Engagement counts 5 activities a day: exercise, trivia, math, at least one meal, all 3 tasks. Quizzes count when finished, even with wrong answers. Paused days are left out.
@@ -92,7 +93,7 @@ Each quiz has 2 easy (2 points), 2 medium (3 points) and 1 hard (5 points) quest
 
 - [x] Define the app
 - [x] Clickable mockup
-- [ ] Plan the data and test the point rules
+- [x] Plan the data and test the point rules
 - [ ] Set up GitHub, Supabase and Vercel
 - [ ] Build logins and Daily log, then Quizzes, Summary and Metrics
 - [ ] Write and check the first month of questions
