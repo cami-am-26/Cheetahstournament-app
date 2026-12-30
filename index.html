@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cheetah's tournament</title>
+<meta name="claude:search" content="A clickable phone app mockup for a two-player daily challenge, with sample data. Players log exercise, meals and tasks, take a trivia and a math quiz, and compare points in charts and a monthly summary. Black fitness-app style with red and blue progress rings. Also: habit tracker, couples competition, scoreboard prototype.">
+<meta name="theme-color" content="#000000">
+<style>
+:root{--card:#1c1c1e;--up:#2c2c2e;--line:#38383a;--ink:#fff;--mut:#a1a1a8;--C:#ff453a;--M:#2f8cff;--Cd:#4a1a18;--Md:#122f55;--go:#a6ff00;
+--ex:#199e70;--tr:#c98500;--ma:#9085e9;--me:#d55181;--ta:#0a9fb5;--bo:#8e8e93;--num:ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:#000;color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+header{display:flex;align-items:center;gap:10px}
+header svg{flex:none}header b{flex:1;font-size:16px}
+h1{font-size:34px;line-height:1.05;margin:14px 0 14px;letter-spacing:-.02em}
+h2{font-size:22px;margin:28px 0 10px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 2px}
+p{margin:0}.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px}.grow{flex:1}
+.num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.who{display:flex;gap:4px;background:var(--card);border-radius:99px;padding:3px}
+.who button{width:44px;border-radius:99px;font-weight:700;color:var(--mut)}
+.who [aria-pressed=true]{color:#fff;background:var(--pc)}
+.C{--pc:var(--C);--pd:var(--Cd)}.M{--pc:var(--M);--pd:var(--Md)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pc);margin-right:6px}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:14px}
+.strip button{display:grid;justify-items:center;gap:4px;font-size:13px;color:var(--mut);padding:6px 0;border-radius:14px}
+.strip [aria-pressed=true]{background:var(--card);color:#fff}.strip :disabled{opacity:.4;cursor:default}
+.pts{font:700 15px var(--num);color:var(--mut);white-space:nowrap}.pts.on{color:var(--go)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--up);border-radius:12px;padding:3px;gap:3px}
+.seg button{border-radius:10px;font-weight:600;font-size:15px;color:var(--mut)}
+.seg [aria-pressed=true]{background:#636366;color:#fff}
+.seg .yes[aria-pressed=true]{background:var(--go);color:#000}
+.sw{width:58px;height:44px;flex:none;position:relative}
+.sw::before{content:"";position:absolute;inset:6px 2px;border-radius:99px;background:#48484a}
+.sw::after{content:"";position:absolute;top:8px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true]::before{background:#30b14f}.sw[aria-checked=true]::after{left:26px}
+input{width:100%;background:var(--up);border:0;border-radius:12px;padding:0 12px;height:46px;font-size:16px}
+input::placeholder{color:#98989f}
+.sport{display:grid;grid-template-columns:1fr 92px 44px;gap:8px;margin-top:10px;position:relative}
+.x{color:var(--mut);font-size:22px}
+.list{position:absolute;z-index:5;top:50px;left:0;right:0;max-height:236px;overflow:auto;background:#3a3a3c;border-radius:12px;box-shadow:0 12px 32px #000}
+.list button{display:block;width:100%;text-align:left;padding:0 14px;border-bottom:1px solid #4a4a4c}
+.link{color:var(--go);font-weight:600;font-size:15px}
+.task{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:10px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.chk i{width:26px;height:26px;border-radius:8px;border:2px solid #7c7c80;display:grid;place-items:center}
+.chk[aria-checked=true]{color:#fff}.chk[aria-checked=true] i{background:var(--go);border-color:var(--go)}
+.chk svg{visibility:hidden}.chk[aria-checked=true] svg{visibility:visible}
+.big{display:block;width:100%;min-height:52px;border-radius:99px;background:var(--go);color:#000;font-weight:700;font-size:17px}
+.big.alt{background:var(--up);color:#fff}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.q{font-size:26px;line-height:1.2;font-weight:700;margin:18px 0 22px;letter-spacing:-.01em}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:10px 0 0}.steps i{height:5px;border-radius:9px;background:var(--up)}
+.steps .g{background:var(--go)}.steps .b{background:#8e8e93}.steps .n{background:#fff}
+.opt{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 16px;border-radius:14px;background:var(--up);margin-bottom:8px;font-weight:600;text-align:left}
+.opt.ok{background:var(--go);color:#000}.opt.no{outline:2px solid #8e8e93}
+.ans{background:var(--up);border-radius:14px;padding:16px;margin-bottom:18px}.ans b{display:block;font-size:24px}
+nav{position:fixed;z-index:9;bottom:0;left:0;right:0;background:#161617;border-top:1px solid #2c2c2e;padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{display:grid;justify-items:center;gap:2px;padding:8px 0 7px;font-size:13px;color:var(--mut)}
+nav [aria-current=page]{color:var(--go)}
+svg text{font:13px -apple-system,Inter,sans-serif;fill:var(--mut)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut);margin:6px 0 10px}.leg b{color:#fff;font-family:var(--num);font-size:20px;margin-left:2px}
+.hb{display:grid;grid-template-columns:1fr 76px;align-items:center;gap:8px;font-size:14px;margin-top:3px}
+.hb>i{display:block;height:12px;background:var(--up);border-radius:4px;overflow:hidden}.hb u{display:block;height:100%;background:var(--pc);border-radius:0 4px 4px 0}
+.hb span{text-align:right}
+.lab{font-size:14px;margin-top:12px}
+.stack{display:flex;gap:2px;height:26px;margin:4px 0 12px}.stack i{border-radius:4px;background:var(--k)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 0;text-align:right;border-top:1px solid var(--line);font-weight:400}td:first-child,th:first-child{text-align:left}th{color:var(--mut);border:0}
+.sq{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--k);margin-right:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:13px;text-align:center}
+.cal span{color:var(--mut)}.cal i{font-style:normal;border-radius:5px;display:grid;place-items:center;height:var(--h)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.div{display:grid;grid-template-columns:1fr 1fr 52px;align-items:center;font-size:14px;margin-top:3px}
+.div i{height:12px;display:block;background:var(--pc)}.div .l{justify-self:end;border-radius:4px 0 0 4px}.div .r{border-radius:0 4px 4px 0}.div>div{height:16px;display:grid;align-items:center}.div>div:first-child{border-right:1px solid #8e8e93}.div span{text-align:right}
+details{margin-top:8px}summary{color:var(--mut);font-size:14px;cursor:pointer;min-height:32px;padding-top:6px}
+.wrap{max-height:240px;overflow:auto}
+#tip{position:fixed;z-index:20;pointer-events:none;background:#48484a;border-radius:10px;padding:7px 10px;font-size:13px;white-space:pre-line;display:none;max-width:200px}
+.hero svg{max-width:100%;height:auto}.hero{display:grid;grid-template-columns:minmax(0,auto) auto;justify-content:start;gap:20px;align-items:center}
+.hero .num{font-size:40px;line-height:1.05;color:var(--pc)}
+.note{font-size:13px;color:var(--mut);text-align:center;margin-top:20px}.note button{text-decoration:underline;font-size:13px;padding:0 4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav aria-label="Tabs"><div id="nav"></div></nav>
+<div id="tip" role="status"></div>
+<script>
+{
+/* ---------- sample data: Oct 1 to Dec 30, 2026 ("today") ---------- */
+const N=91,T=N-1,P=['C','M'],DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const date=i=>new Date(2026,9,1+i),wd=i=>(date(i).getDay()+6)%7,fmt=(i,o={month:'short',day:'numeric'})=>date(i).toLocaleDateString('en-US',o);
+const SPORTS='Running,Treadmill,Trail running,Track running,Walking,Hiking,Cycling,Indoor cycling,Mountain biking,Pool swimming,Open water swimming,Triathlon,Strength,HIIT,Cardio,Yoga,Pilates,Elliptical,Stair stepper,Indoor rowing,Rowing,Tennis,Pickleball,Padel,Badminton,Squash,Racquetball,Table tennis,Basketball,Soccer,Volleyball,Golf,Boxing,Climbing,Bouldering,Skiing,Snowboarding,Ice skating,Kayaking,Surfing,Jump rope,Mobility'.split(',');
+const QP=[2,2,3,3,5],LV=['Easy','Easy','Medium','Medium','Hard'],TOP=['Pop culture','US and world','History','Current events','Arts','Business'];
+const ACT=[['ex','Exercise'],['tr','Trivia'],['ma','Math'],['me','Meals'],['ta','Tasks']];
+let sd=7;const R=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const blank=()=>({ex:null,sp:[],bf:0,ml:0,tk:[['',0],['',0],['',0]],tr:null,ma:null,pause:0});
+const base={C:[],M:[]};
+for(let i=0;i<N;i++)for(const w of P){
+  const c=w=='C',g=i/N,d=blank();
+  if(R()<(c?.46+.36*g:.58)){d.ex=1;const s=c?['Strength','Running','Yoga','Tennis','Pilates']:['Running','Cycling','Basketball','Strength','Tennis'];const a=s[R()*R()*5|0];d.sp=[[a,30+5*(R()*8|0)]];if(R()<.2)d.sp.push([s[4],30])}else d.ex=0;
+  d.bf=+(R()<(c?.14+.1*g:.6));d.ml=+(R()<(c?.7:.34));
+  d.tk=[0,1,2].map(k=>['Task '+(k+1),+(R()<(c?.86+.07*g:.9))]);
+  const quiz=(p,h,s)=>R()<p?{a:[.92,.9,.68,.64,.36].map(x=>+(R()<x)),s:s+(R()*90|0),h}:null;
+  d.tr=quiz(c?.8+.12*g:.9,c?Math.min(22,12.6-2.6*g+(R()-.45)*4):7.4+(R()-.4)*2.2,95);
+  d.ma=quiz(c?.8:.85,18,c?300:340);
+  if((c&&[33,34,76].includes(i))||(!c&&[48,80].includes(i)))base[w][i]={...blank(),pause:1};else base[w][i]=d;
+}
+base.C[T]={...blank(),tk:[['Call my mom',1],['Email the landlord',0],['Take the garbage out',0]]};
+base.M[T]={...blank(),ex:1,sp:[['Running',35]],bf:1,tk:[['Book dentist',1],['Pay electricity bill',1],['Return library books',0]],tr:{a:[1,1,1,0,0],s:118,h:7.3}};
+
+const TQ=[
+['Pop culture','Which band released the song "Bohemian Rhapsody"?','Queen'],
+['US and world','The Great Barrier Reef is off the coast of which country?','Australia'],
+['History','In what year did the Berlin Wall fall?','1989'],
+['Arts','Who painted The Starry Night?','Vincent van Gogh'],
+['Business','Which sportswear company started out as Blue Ribbon Sports?','Nike']];
+const MQ=[
+['High school','What is 15% of 80?',['8','10','12','15'],2,'0.15 × 80 = 12'],
+['High school','If 3x + 5 = 20, what is x?',['3','5','6','8'],1,'3x = 15, so x = 5'],
+['High school','A right triangle has legs of 6 and 8. How long is the hypotenuse?',['9','10','12','14'],1,'36 + 64 = 100, and the square root of 100 is 10'],
+['High school','A $60 jacket is 25% off. Then 10% tax is added to the sale price. What is the final price?',['$45.00','$47.50','$49.50','$51.00'],2,'$60 × 0.75 = $45, and $45 × 1.10 = $49.50'],
+['GMAT style','The average of five numbers is 12. When one number is removed, the average of the other four is 10. Which number was removed?',['14','16','18','20','22'],3,'5 × 12 = 60 and 4 × 10 = 40, so 60 − 40 = 20']];
+
+/* ---------- state ---------- */
+const KEY='cheetah1',TABS=['log','quizzes','metrics','summary'];
+let S={who:'C',tab:'log',day:T,per:'Month',off:0,pct:0,ov:{},qz:null};
+const el=id=>document.getElementById(id),app=el('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const D=(w,i)=>S.ov[w+i]||base[w][i];
+const edit=(w,i)=>S.ov[w+i]||(S.ov[w+i]=JSON.parse(JSON.stringify(base[w][i])));
+const sum=a=>a.reduce((x,y)=>x+y,0),qp=q=>q?sum(q.a.map((x,k)=>x*QP[k])):0;
+const parts=d=>d.pause?{ex:0,tr:0,ma:0,me:0,ta:0}:{ex:d.ex?30:0,tr:qp(d.tr)+(d.tr&&d.tr.h<12?5:0),ma:qp(d.ma),me:d.bf*8+d.ml*12,ta:d.tk.every(t=>t[1]&&t[0].trim())?15:0};
+const acts=d=>d.pause?null:[d.ex?1:0,d.tr?1:0,d.ma?1:0,d.bf||d.ml?1:0,parts(d).ta?1:0];
+const eng=(w,a,b)=>{let x=0,n=0;for(let i=Math.max(0,a);i<=b;i++){const k=acts(D(w,i));if(k){x+=sum(k);n+=5}}return n?x/n:0};
+const bonus=(w,i)=>{ // paid on the Sunday that ends the week
+  if(wd(i)!=6||i>=T||i<6)return 0;let e=0,p=0;for(let k=i-6;k<=i;k++){const d=D(w,k);d.pause?p++:e+=d.ex?1:0}
+  const now=eng(w,i-6,i);return(e>=5-p?5:0)+((i>=13&&now>eng(w,i-13,i-7))||now>=.9?5:0)};
+const pts=(w,i)=>sum(Object.values(parts(D(w,i))))+bonus(w,i);
+const tot=(w,a,b)=>{let s=0;for(let i=Math.max(0,a);i<=b;i++)s+=pts(w,i);return s};
+const ms=[[0,30,'October'],[31,60,'November'],[61,T,'December']];
+const nyHour=()=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date());const g=t=>+p.find(x=>x.type==t).value;return g('hour')+g('minute')/60};
+const clock=h=>{let m=Math.round(h*60),H=m/60|0;m%=60;return(H%12||12)+':'+String(m).padStart(2,'0')+(H<12?' am':' pm')};
+const mmss=s=>(s/60|0)+':'+String(Math.round(s%60)).padStart(2,'0');
+
+/* ---------- pieces ---------- */
+const tick='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.4 3.3L13 4.5"/></svg>';
+const ring=(size,sw,vals)=>`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${vals.map(([w,v],k)=>{const r=size/2-sw/2-k*(sw+3),c=2*Math.PI*r,x=Math.min(1,v);return`<g fill="none" stroke-width="${sw}" transform="rotate(-90 ${size/2} ${size/2})"><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="var(--${w}d)"/>${x>0?`<circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="var(--${w})" stroke-linecap="round" stroke-dasharray="${x*c} ${c}"/>`:''}</g>`}).join('')}</svg>`;
+const logo='<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="7" cy="8" r="5" fill="#d98a1f"/><circle cx="27" cy="8" r="5" fill="#d98a1f"/><circle cx="7" cy="8" r="2.4" fill="#2a1a08"/><circle cx="27" cy="8" r="2.4" fill="#2a1a08"/><path d="M17 4c9 0 13 6 13 13 0 8-6 14-13 14S4 25 4 17C4 10 8 4 17 4z" fill="#f4ae3d"/><ellipse cx="17" cy="24.500" rx="6.500" ry="5" fill="#fff1d6"/><g fill="#2a1a08"><circle cx="11.500" cy="15.500" r="2"/><circle cx="22.500" cy="15.500" r="2"/><path d="M14.500 20.500h5L17 23.500z"/><circle cx="17" cy="7.500" r="1.200"/><circle cx="13" cy="9.500" r="1.200"/><circle cx="21" cy="9.500" r="1.200"/><circle cx="7" cy="19" r="1.100"/><circle cx="27" cy="19" r="1.100"/></g><path d="M12.500 17.500c.3 3 0 5-1.500 7.500M21.500 17.500c-.3 3 0 5 1.500 7.500" fill="none" stroke="#2a1a08" stroke-width="1.500" stroke-linecap="round"/></svg>';
+const head=t=>`<header>${logo}<b>Cheetah's tournament</b><div class="who" role="group" aria-label="Playing as">${P.map(w=>`<button class="${w}" data-a="who" data-v="${w}" aria-pressed="${S.who==w}" aria-label="Play as ${w}">${w}</button>`).join('')}</div></header><h1>${t}</h1>`;
+const pt=(n,max)=>`<span class="pts ${n?'on':''}">${n?'+'+n:max+' pts'}</span>`;
+const note=`<p class="note">Mockup with sample data. Your changes stay on this device.<br><button data-a="reset">Reset mockup</button></p>`;
+
+/* ---------- daily log ---------- */
+function log(){
+  const w=S.who,i=S.day,d=D(w,i),p=parts(d),mon=T-wd(T);
+  const used=sum([...Array(T-60)].map((_,k)=>D(w,61+k).pause)),mins=sum(d.sp.map(s=>+s[1]||0));
+  return head('Daily log')+`<div class="strip ${w}" role="group" aria-label="Day">${DN.map((n,k)=>{const j=mon+k;return`<button data-a="day" data-v="${j}" aria-pressed="${j==i}" ${j>T?'disabled':''} aria-label="${fmt(j,{weekday:'long',month:'long',day:'numeric'})}">${n}${ring(36,5,[[w,j>T?0:sum(Object.values(parts(D(w,j))))/100]])}</button>`}).join('')}</div>
+  <div class="card row ${w}"><div class="grow"><h3>${i==T?'Today':fmt(i,{weekday:'long'})}, ${fmt(i)}</h3><p class="mut">${d.pause?'Paused. No points, and your weekly bonuses are protected.':'Points for '+w}</p></div><span class="num" style="font-size:36px;color:var(--pc)" id="dp">${sum(Object.values(p))}</span><span class="mut">/ 100</span></div>
+  ${d.pause?'':`<div class="card"><div class="row"><h3 class="grow">Did you exercise 30 or more minutes ${i==T?'today':'this day'}?</h3>${pt(p.ex,30)}</div>
+   <div class="seg" style="margin-top:12px"><button class="yes" data-a="ex" data-v="1" aria-pressed="${d.ex===1}">Yes</button><button data-a="ex" data-v="0" aria-pressed="${d.ex===0}">No</button></div>
+   ${d.ex?d.sp.map((s,k)=>`<div class="sport"><input id="sp${k}" data-sp="${k}" value="${esc(s[0])}" placeholder="Search a sport" autocomplete="off" aria-label="Sport ${k+1}"><input id="mn${k}" data-mn="${k}" value="${esc(s[1])}" inputmode="numeric" placeholder="Min" aria-label="Minutes for sport ${k+1}"><button class="x" data-a="rm" data-v="${k}" aria-label="Remove sport ${k+1}">×</button><div class="list" id="ls${k}" hidden></div></div>`).join('')+`<div class="row"><button class="link grow" style="text-align:left" data-a="add">Add another sport</button><span class="mut" id="mt">${mins} min total</span></div>`:''}</div>
+  <div class="card"><div class="row"><div class="grow"><h3>Did you cook breakfast for your partner?</h3></div>${pt(d.bf*8,8)}<button class="sw" role="switch" data-a="bf" aria-checked="${!!d.bf}" aria-label="Cooked breakfast"></button></div>
+   <div class="row" style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px"><div class="grow"><h3>Did you cook lunch or dinner for your partner?</h3></div>${pt(d.ml*12,12)}<button class="sw" role="switch" data-a="ml" aria-checked="${!!d.ml}" aria-label="Cooked lunch or dinner"></button></div></div>
+  <div class="card"><div class="row"><h3 class="grow">Your 3 tasks</h3>${pt(p.ta,15)}</div><p class="mut">Complete all 3 to earn the points.</p>
+   ${d.tk.map((t,k)=>`<div class="task"><input id="tk${k}" data-tk="${k}" value="${esc(t[0])}" placeholder="Task ${k+1}" maxlength="80" aria-label="Task ${k+1}"><button class="chk" role="checkbox" data-a="tk" data-v="${k}" aria-checked="${!!t[1]}" aria-label="Task ${k+1} completed"><i>${tick}</i>Completed</button></div>`).join('')}</div>`}
+  <div class="card row"><div class="grow"><h3>Use a pause day</h3><p class="mut">For busy or sick days. ${3-used} of 3 left this month.</p></div><button class="sw" role="switch" data-a="pause" aria-checked="${!!d.pause}" ${!d.pause&&used>=3?'disabled':''} aria-label="Pause this day"></button></div>${note}`;
+}
+
+/* ---------- quizzes ---------- */
+function quizzes(){
+  const w=S.who,d=D(w,T),z=S.qz;
+  if(z){
+    const tr=z.k=='tr',Q=(tr?TQ:MQ)[z.i],last=z.i==4;
+    const bar=`<div class="row"><b class="grow">${tr?'Trivia':'Math'} · ${Math.min(z.i+1,5)} of 5</b><span class="num mut" id="tm">${mmss((Date.now()-z.t)/1e3)}</span><button class="link" data-a="quit" style="color:var(--mut)">Close</button></div><div class="steps">${QP.map((_,k)=>`<i class="${k<z.a.length?(z.a[k]?'g':'b'):k==z.i?'n':''}"></i>`).join('')}</div>`;
+    return head('Quizzes')+`<div class="card">${bar}<p class="mut" style="margin-top:18px">${Q[0]} · ${LV[z.i]} · ${QP[z.i]} points</p><p class="q" style="margin-top:6px">${Q[1]}</p>${tr?
+      (z.r?`<div class="ans"><span class="mut">Answer</span><b>${Q[2]}</b></div><p style="font-weight:600;margin-bottom:10px">Did you answer correctly?</p><div class="two"><button class="big alt" data-a="self" data-v="0">No</button><button class="big" data-a="self" data-v="1">Yes</button></div>`
+      :`<p class="mut" style="margin-bottom:14px">Say your answer out loud, then check it.</p><button class="big" data-a="reveal">Show the answer</button>`)
+      :Q[2].map((o,k)=>`<button class="opt ${z.r?(k==Q[3]?'ok':k==z.c?'no':''):''}" data-a="opt" data-v="${k}" ${z.r?'disabled':''}>${o}${z.r&&k==Q[3]?'<span>Correct answer</span>':z.r&&k==z.c?'<span>Your answer</span>':''}</button>`).join('')+(z.r?`<p class="mut" style="margin:10px 0 16px">${Q[4]}</p><button class="big" data-a="next">${last?'See your score':'Next question'}</button>`:'')}</div>`;
+  }
+  const card=(k,n,sub,col)=>{const q=d[k],o=D(w=='C'?'M':'C',T)[k],on=w=='C'?'M':'C';
+    return`<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">${n}</h2><p class="mut">${sub}</p></div><span class="num" style="font-size:30px">${q?parts(d)[k]:''}</span>${q?'<span class="mut">pts</span>':''}</div>
+    ${q?`<div class="steps" style="margin:14px 0">${q.a.map(x=>`<i class="${x?'g':'b'}"></i>`).join('')}</div><p>${sum(q.a)} of 5 correct in ${mmss(q.s)}, finished at ${clock(q.h)}.</p><p class="mut">${k=='tr'?(q.h<12?'Includes +5 for finishing before noon. ':'Finished after noon, so no early bonus. '):''}${sum(q.a)<5?'Missed questions come back next month.':'A perfect round.'}</p>`
+    :`<ul class="mut" style="padding-left:18px;margin:12px 0 16px">${(k=='tr'?['Up to 15 points','+5 if you finish before noon, New York time']:['Up to 15 points','Any time today, aim for under 10 minutes']).map(x=>`<li>${x}</li>`).join('')}</ul>${d.pause?'<p class="mut">Today is paused.</p>':`<button class="big" data-a="start" data-v="${k}">Start ${n.toLowerCase()}</button>`}`}
+    <p class="mut" style="margin-top:14px"><span class="${on}"><i class="dot"></i></span>${on} ${o?`scored ${parts(D(on,T))[k]} points`:'hasn\'t played yet'}</p></div>`};
+  return head('Quizzes')+card('tr','Trivia','5 questions, answered out loud')+card('ma','Math','4 high school and 1 GMAT style, multiple choice')+note;
+}
+
+/* ---------- metrics ---------- */
+function range(){
+  const o=S.off;let a,b,l,pa,pb;
+  if(S.per=='Day'){a=b=T+o;l=fmt(a,{weekday:'long',month:'short',day:'numeric'});pa=pb=a-1}
+  else if(S.per=='Week'){a=T-wd(T)+7*o;b=Math.min(a+6,T);l=fmt(a)+' to '+fmt(a+6);pa=a-7;pb=a-1}
+  else if(S.per=='Month'){const m=ms[2+o];[a,b]=m;l=m[2]+' 2026';const q=ms[1+o];if(q)[pa,pb]=q;else pa=pb=-1}
+  else{a=0;b=T;l='October to December 2026';[pa,pb]=ms[1]}
+  return{a:Math.max(0,a),b,l,pa,pb,min:{Day:-T,Week:-12,Month:-2,History:0}[S.per]};
+}
+const hb=(w,v,max,t)=>`<div class="hb ${w}"><i data-t="${w}: ${t}"><u style="width:${max?v/max*100:0}%"></u></i><span class="num">${t}</span></div>`;
+const pair=(l,vs,max,f=x=>x)=>`<div class="lab">${l}</div>`+P.map((w,k)=>hb(w,vs[k],max,f(vs[k]))).join('');
+const leg=(vals=['',''])=>`<div class="leg">${P.map((w,k)=>`<span class="${w}"><i class="dot"></i>${w} <b>${vals[k]}</b></span>`).join('')}</div>`;
+const card=(t,s,h)=>`<section class="card"><h3>${t}</h3><p class="mut">${s}</p>${h}</section>`;
+const tbl=(ls,V,f)=>`<details><summary>Show as table</summary><div class="wrap"><table><tr><th></th><th>C</th><th>M</th></tr>${ls.map((l,k)=>`<tr><td>${l}</td>${V.map(v=>`<td>${v[k]==null?'Not done':f(v[k])}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
+const share=(x,t)=>(t?Math.round(x/t*100):0)+'%';
+const sw2=u=>`<div class="seg" role="group" aria-label="Show as" style="margin:12px 0 6px">${[u,'%'].map((t,k)=>`<button data-a="pct" data-v="${k}" aria-pressed="${S.pct==k}">${t}</button>`).join('')}</div>`;
+const W=()=>Math.max(240,Math.min(document.documentElement.clientWidth,520)-64);
+const nice=(m,f)=>{if(f==mmss)return Math.ceil(m/120)*120;const u=10**Math.floor(Math.log10(m))/2;return Math.max(2,Math.ceil(m/u)*u)};
+function line(ls,V,f=x=>x){
+  if(ls.length==1){const m=Math.max(...V.map(v=>v[0]||0),1);return P.map((w,k)=>hb(w,V[k][0]||0,m,V[k][0]==null?'None':f(V[k][0]))).join('')}
+  const w=W(),h=170,l=40,r=22,b=24,max=nice(Math.max(...V.flat().map(x=>x||0),1),f),x=i=>l+i*(w-l-r)/(ls.length-1),y=v=>16+(h-b-16)*(1-v/max);
+  const st=Math.ceil(ls.length/(ls.length>7?4:7));let g='';
+  for(const q of[0,.5,1])g+=`<line x1="${l}" x2="${w-r}" y1="${y(max*q)}" y2="${y(max*q)}" stroke="#38383a"/><text x="${l-6}" y="${y(max*q)+4}" text-anchor="end">${f(Math.round(max*q))}</text>`;
+  ls.forEach((t,i)=>{if(i%st==0)g+=`<text x="${x(i)}" y="${h-4}" text-anchor="${i==0?'start':'middle'}">${t}</text>`});
+  const e=V.map(v=>{for(let i=v.length-1;i>=0;i--)if(v[i]!=null)return[x(i),y(v[i])]}),close=e[0]&&e[1]&&Math.abs(e[0][1]-e[1][1])<14;
+  V.forEach((v,k)=>{const p=v.map((q,i)=>q==null?null:x(i)+','+y(q)).filter(Boolean);g+=`<polyline points="${p.join(' ')}" fill="none" stroke="var(--${P[k]})" stroke-width="2.500" stroke-linejoin="round"/>`;
+    if(e[k])g+=`<circle cx="${e[k][0]}" cy="${e[k][1]}" r="4.500" fill="var(--${P[k]})" stroke="#1c1c1e" stroke-width="2"/><text x="${e[k][0]+8}" y="${e[k][1]+4+(close?(e[k][1]<e[1-k][1]||(e[k][1]==e[1-k][1]&&k)?-7:7):0)}" style="fill:#fff">${P[k]}</text>`});
+  const s=(w-l-r)/(ls.length-1);ls.forEach((t,i)=>g+=`<rect x="${x(i)-s/2}" y="0" width="${s}" height="${h-b}" fill="transparent" data-t="${t}\n${P.map((p,k)=>p+': '+(V[k][i]==null?'none':f(V[k][i]))).join('\n')}"/>`);
+  return`<svg width="${w}" height="${h}" role="img" aria-label="Line chart comparing C and M">${g}</svg>`+tbl(ls,V,f);
+}
+function bars(ls,V,f=x=>x){
+  if(ls.length==1)return line(ls,V,f);
+  const w=W(),h=150,l=40,b=24,max=nice(Math.max(...V.flat(),1),f),s=(w-l)/ls.length,bw=Math.min(16,s/2-3),y=v=>8+(h-b-8)*(1-v/max);let g='';
+  for(const q of[0,.5,1])g+=`<line x1="${l}" x2="${w}" y1="${y(max*q)}" y2="${y(max*q)}" stroke="#38383a"/><text x="${l-6}" y="${y(max*q)+4}" text-anchor="end">${f(Math.round(max*q))}</text>`;
+  ls.forEach((t,i)=>{const m=l+s*(i+.5);g+=`<text x="${m}" y="${h-4}" text-anchor="middle">${t}</text>`;V.forEach((v,k)=>{const H=y(0)-y(v[i]);if(H>0)g+=`<path d="M${m+(k?1:-1-bw)} ${y(0)}v${-Math.max(0,H-4)}q0-4 4-4h${bw-8}q4 0 4 4v${Math.max(0,H-4)}z" fill="var(--${P[k]})"/>`});
+    g+=`<rect x="${m-s/2}" y="0" width="${s}" height="${h-b}" fill="transparent" data-t="${t}\nC: ${f(V[0][i])}\nM: ${f(V[1][i])}"/>`});
+  return`<svg width="${w}" height="${h}" role="img" aria-label="Bar chart comparing C and M">${g}</svg>`+tbl(ls,V,f);
+}
+function metrics(){
+  const{a,b,l,pa,pb,min}=range(),ix=[];for(let i=a;i<=b;i++)ix.push(i);const per=S.per;
+  const days=w=>ix.map(i=>D(w,i)),n=x=>x.toLocaleString('en-US');
+  let bk=per=='History'?ms.map(m=>[m[0],m[1],m[2].slice(0,3)]):per=='Month'?[]:ix.map(i=>[i,i,per=='Day'?fmt(i):DN[wd(i)]]);
+  if(per=='Month')for(let i=a;i<=b;){const e=Math.min(b,i+6-wd(i));bk.push([i,e,date(i).getDate()+(e>i?'–'+date(e).getDate():'')]);i=e+1}
+  const each=(f)=>P.map(w=>bk.map(([x,y])=>f(w,x,y))),sm=(w,x,y,f)=>{let s=0;for(let i=x;i<=y;i++)s+=f(D(w,i));return s};
+  const T2=P.map(w=>tot(w,a,b));
+  let pl,pv;if(per=='History'){pl=bk.map(k=>k[2]);pv=each((w,x,y)=>tot(w,x,y))}else{pl=ix.map(i=>per=='Week'?DN[wd(i)]:fmt(i));pv=P.map(w=>{let s=0;return ix.map(i=>s+=pts(w,i))})}
+  // wins
+  const win=(rs)=>{const c=[0,0];rs.forEach(([x,y])=>{const p=P.map(w=>tot(w,x,y));if(p[0]!=p[1])c[+(p[1]>p[0])]++});return c};
+  const wk=[];for(let i=a;i<=b;i++)if(wd(i)==6&&i<T&&i>=6)wk.push([i-6,i]);
+  const wr=[['Days won',win(ix.filter(i=>i<T||per=='Day').map(i=>[i,i]))]];if(per=='Month'||per=='History')wr.push(['Weeks won',win(wk)]);if(per=='History')wr.push(['Months won',win(ms.slice(0,2))]);
+  // sources
+  const src=P.map(w=>{const o={};ACT.forEach(([k])=>o[k]=sum(days(w).map(d=>parts(d)[k])));o.bo=sum(ix.map(i=>bonus(w,i)));return o}),AB=[...ACT,['bo','Weekly bonus']],sx=Math.max(...T2,1);
+  // engagement
+  const E=P.map(w=>eng(w,a,b)),pc=x=>Math.round(x*100)+'%';
+  const cal=w=>{const h=per=='History'?16:per=='Day'?40:26,mx=w=='C'?'255,69,58':'47,140,255';let s=DN.map(x=>`<span>${x[0]}</span>`).join('')+'<i></i>'.repeat(wd(a));ix.forEach(i=>{const k=acts(D(w,i)),v=k?sum(k):0;s+=`<i style="--h:${h}px;background:${k?`rgba(${mx},${[.1,.26,.42,.6,.8,1][v]})`:'repeating-linear-gradient(45deg,#48484a 0 3px,#1c1c1e 3px 6px)'}" data-t="${w}, ${fmt(i)}\n${k?v+' of 5 activities':'Paused'}">${per=='History'?'':date(i).getDate()}</i>`});return`<div><div class="lab ${w}" style="margin:8px 0 6px"><i class="dot"></i>${w}</div><div class="cal">${s}</div></div>`};
+  const prog=w=>{const ds=days(w).filter(d=>!d.pause),t=sum(ds.map(d=>sum(d.tk.map(x=>+!!x[1])))),q=sum(ds.map(d=>(d.tr?5:0)+(d.ma?5:0)));return[t,ds.length*3,q,ds.length*10]},pg=P.map(prog);
+  const pb2=(t,k)=>`<div class="lab">${t}</div>`+P.map((w,j)=>{const x=pg[j][k],y=pg[j][k+1];return`<div class="hb ${w}" style="grid-template-columns:1fr 128px"><i data-t="${w}: ${x} of ${y}"><u style="width:${y?x/y*100:0}%"></u></i><span class="num">${x} / ${y} · ${share(x,y)}</span></div>`}).join('');
+  // improvement
+  const rate=(w,x,y,k)=>{let s=0,c=0;for(let i=Math.max(0,x);i<=y;i++){const q=acts(D(w,i));if(q){s+=q[k];c++}}return c?s/c:0},[ca,cb]=per=='History'?ms[2]:[a,b];
+  const imp=pa>=0||pb>=0?ACT.map(([k,t],j)=>`<div class="lab">${t}</div>`+P.map(w=>{const v=Math.round((rate(w,ca,cb,j)-rate(w,pa,pb,j))*100);return`<div class="div ${w}" data-t="${w}: ${v>0?'+':''}${v} points"><div>${v<0?`<i class="l" style="width:${-v}%"></i>`:''}</div><div>${v>0?`<i class="r" style="width:${v}%"></i>`:''}</div><span class="num">${v>0?'+':v<0?'−':''}${Math.abs(v)}</span></div>`}).join('')).join(''):'<p style="margin-top:10px">This is your first period, so there is nothing to compare yet.</p>';
+  // exercise
+  const mn=d=>sum(d.sp.map(s=>d.ex?+s[1]||0:0)),em=P.map(w=>sum(days(w).map(mn))),ed=P.map(w=>days(w).filter(d=>d.ex).length);
+  const sp={};P.forEach((w,k)=>days(w).forEach(d=>d.ex&&d.sp.forEach(s=>{if(s[0])(sp[s[0]]=sp[s[0]]||[0,0])[k]+=+s[1]||0})));const sl=Object.entries(sp).sort((x,y)=>sum(y[1])-sum(x[1])),sm2=Math.max(...sl.flatMap(x=>x[1]),1);
+  // quizzes
+  const av=k=>each((w,x,y)=>{const q=[];for(let i=x;i<=y;i++){const d=D(w,i);if(d[k])q.push(d[k].s)}return q.length?sum(q)/q.length:null}),bl=bk.map(k=>k[2]);
+  const acc=P.map(w=>{const o={};const add=(k,v)=>{(o[k]=o[k]||[0,0])[0]+=v;o[k][1]++};ix.forEach(i=>{const d=D(w,i);if(d.tr)d.tr.a.forEach((v,k)=>add(i==T?TQ[k][0]:TOP[(i+k)%6],v));for(const q of[d.tr,d.ma])if(q)q.a.forEach((v,k)=>add(LV[k],v))});return o});
+  const ap=t=>{const v=acc.map(o=>o[t]?o[t][0]/o[t][1]:0);return acc.some(o=>o[t])?`<div class="lab">${t}</div>`+P.map((w,k)=>hb(w,v[k],1,acc[k][t]?pc(v[k]):'None')).join(''):''};
+  const dots=()=>{const w=W(),h=190,l=52,r=8,b=24,y=t=>8+(t-6)/(24-6)*(h-b-8),x=i=>ix.length==1?(l+w)/2:l+6+(i-a)*(w-l-r-12)/(ix.length-1);let g=[6,12,18,24].map(t=>`<line x1="${l}" x2="${w}" y1="${y(t)}" y2="${y(t)}" stroke="${t==12?'#fff':'#38383a'}" ${t==12?'stroke-dasharray="4 4"':''}/><text x="${l-6}" y="${y(t)+4}" text-anchor="end" ${t==12?'style="fill:#fff"':''}>${{6:'6 am',12:'Noon',18:'6 pm',24:'12 am'}[t]}</text>`).join('');
+    const st=Math.ceil(ix.length/(ix.length>7?4:7));ix.forEach((i,k)=>{if(k%st==0)g+=`<text x="${x(i)}" y="${h-4}" text-anchor="${k||ix.length==1?'middle':'start'}">${per=='Week'?DN[wd(i)]:fmt(i)}</text>`});
+    P.forEach((p,k)=>ix.forEach(i=>{const q=D(p,i).tr;if(q){const X=x(i)+(ix.length<8?(k?6:-6):0),Y=y(Math.max(6,q.h));g+=`<circle cx="${X}" cy="${Y}" r="${ix.length>40?3:4.5}" fill="var(--${p})" stroke="#1c1c1e" stroke-width="1"/><circle cx="${X}" cy="${Y}" r="9" fill="transparent" data-t="${p}, ${fmt(i)}\n${clock(q.h)}"/>`}}));
+    return`<svg width="${w}" height="${h}" role="img" aria-label="Finish time of trivia by day">${g}</svg>`};
+  const bn=P.map(w=>days(w).filter(d=>d.tr&&d.tr.h<12).length),al=P.map(w=>days(w).filter(d=>!d.pause).length),avT=P.map(w=>{const q=days(w).filter(d=>d.tr);return q.length?clock(sum(q.map(d=>d.tr.h))/q.length):'None'});
+  const ml=['bf','ml'].map(k=>P.map(w=>sum(days(w).map(d=>d[k])))),mm=Math.max(...ml.flat(),1);
+  return head('Metrics')+`<div class="seg" role="group" aria-label="Period">${['Day','Week','Month','History'].map(p=>`<button data-a="per" data-v="${p}" aria-pressed="${p==per}">${p}</button>`).join('')}</div>
+  <div class="row" style="margin:6px 0 0"><button class="x" style="width:44px;font-size:28px;${S.off<=min?'visibility:hidden':''}" data-a="off" data-v="-1" aria-label="Previous">‹</button><b class="grow" style="text-align:center">${l}</b><button class="x" style="width:44px;font-size:28px;${S.off>=0?'visibility:hidden':''}" data-a="off" data-v="1" aria-label="Next">›</button></div>
+  <h2>Competition</h2>
+  ${card('Total points',per=='History'?'Points earned each month':per=='Day'?'Points earned this day':'Running total, including weekly bonuses',leg(T2.map(n))+line(pl,pv,n))}
+  ${card('Wins','Who scored more. Ties and unfinished periods don\'t count.',wr.map(([t,c])=>pair(t,c,Math.max(sum(c),1),x=>x+' · '+share(x,sum(c)))).join(''))}
+  ${card('Where points came from',S.pct?'Share of each person\'s own points':'Points by activity',sw2('Points')+P.map((w,k)=>`<div class="lab ${w}"><i class="dot"></i>${w} · ${n(T2[k])}</div><div class="stack">${AB.map(([c,t])=>src[k][c]?`<i style="--k:var(--${c});width:${src[k][c]/(S.pct?T2[k]:sx)*100}%" data-t="${w}, ${t}\n${n(src[k][c])} points, ${share(src[k][c],T2[k])}"></i>`:'').join('')}</div>`).join('')+`<table><tr><th>Activity</th><th>C</th><th>M</th></tr>${AB.map(([c,t])=>`<tr><td><i class="sq" style="--k:var(--${c})"></i>${t}</td>${[0,1].map(k=>`<td>${S.pct?share(src[k][c],T2[k]):n(src[k][c])}</td>`).join('')}</tr>`).join('')}</table>`)}
+  <h2>Engagement</h2>
+  ${card('Activities completed','Share of the 5 daily activities. Goal: 70%',`<div class="hero" style="margin-top:12px">${ring(128,17,[['C',E[0]],['M',E[1]]])}<div>${P.map((w,k)=>`<div class="${w}"><span class="mut">${w}</span><div class="num">${pc(E[k])}</div></div>`).join('')}</div></div>`)}
+  ${card('Active days','Stronger color means more activities. Stripes are pause days.',`<div class="cols">${P.map(cal).join('')}</div>`)}
+  ${card('Tasks and quiz questions','Completed out of the total',pb2('Tasks completed',0)+pb2('Quiz questions answered',2))}
+  ${card('Your own improvement',`Change in how often you did each activity, ${{Day:'vs. the day before',Week:'vs. the week before',Month:'vs. the month before',History:'December vs. November'}[per]}, in percentage points`,imp)}
+  <h2>Exercise</h2>
+  ${card('Exercise minutes',`C exercised ${ed[0]} ${ed[0]==1?'day':'days'}, M exercised ${ed[1]} ${ed[1]==1?'day':'days'}`,leg(em.map(x=>n(x)+' min'))+bars(bl,each((w,x,y)=>sm(w,x,y,mn)),n))}
+  ${card('Minutes by sport',`${P.map((w,k)=>w+': '+sl.filter(s=>s[1][k]).length+(sl.filter(s=>s[1][k]).length==1?' sport':' sports')).join(', ')}`,sl.length?sw2('Minutes')+sl.slice(0,8).map(([t,v])=>S.pct?pair(esc(t),v.map((x,k)=>em[k]?x/em[k]:0),1,pc):pair(esc(t),v,sm2)).join(''):'<p style="margin-top:10px">No exercise logged yet.</p>')}
+  <h2>Quizzes</h2>
+  ${card('Time spent on trivia','Average minutes per quiz',leg()+line(bl,av('tr'),mmss))}
+  ${card('Time spent on math','Average minutes per quiz. Goal: under 10:00',leg()+line(bl,av('ma'),mmss))}
+  ${card('Correct answers','By difficulty in both quizzes, then by trivia topic',leg()+['Easy','Medium','Hard',...TOP].map(ap).join(''))}
+  ${card('When trivia gets finished',`Before noon: C ${bn[0]} of ${al[0]} days (${share(bn[0],al[0])}), M ${bn[1]} of ${al[1]} days (${share(bn[1],al[1])})`,leg(avT.map(x=>x=='None'?x:x+' avg'))+dots())}
+  <h2>Home</h2>
+  ${card('Meals cooked for each other','Number of meals, and each person\'s share',pair('Breakfast',ml[0],mm,x=>x+' · '+share(x,sum(ml[0])))+pair('Lunch or dinner',ml[1],mm,x=>x+' · '+share(x,sum(ml[1]))))}${note}`;
+}
+
+/* ---------- summary ---------- */
+function summary(){
+  const[a,b]=ms[2],n=x=>x.toLocaleString('en-US'),m=P.map(w=>tot(w,a,b)),dd=Math.abs(m[0]-m[1]),L=P[+(m[1]>m[0])],mon=T-wd(T),mx=(b-a+1)*100;
+  const mini=(t,v,max)=>`<div class="card" style="padding:14px 12px"><h3>${t}</h3><div class="row" style="margin-top:10px;gap:8px;white-space:nowrap">${ring(56,7,P.map((w,k)=>[w,v[k]/max]))}<div>${P.map((w,k)=>`<div class="${w}"><i class="dot"></i>${w} <b class="num">${v[k]}</b></div>`).join('')}</div></div></div>`;
+  const cat=[...ACT.map(([k,t])=>[t,P.map(w=>{let s=0;for(let i=a;i<=b;i++)s+=parts(D(w,i))[k];return s}),x=>n(x)]),['Engagement',P.map(w=>Math.round(eng(w,a,b)*100)),x=>x+'%']];
+  return head(dd?`${L} leads December by ${dd} ${dd==1?'point':'points'}`:'December is tied')+`<div class="card hero">${ring(158,21,P.map((w,k)=>[w,m[k]/mx]))}<div>${P.map((w,k)=>`<div class="${w}"><span class="mut">${w}</span><div class="num">${n(m[k])}</div></div>`).join('')}</div></div>
+  <p class="mut" style="margin:-2px 4px 12px">Rings show points earned out of those available so far. 2 days left, and the winner is announced on January 2.</p>
+  <div class="cols" style="gap:12px">${mini('Today',P.map(w=>pts(w,T)),100)}${mini('This week',P.map(w=>tot(w,mon,T)),(wd(T)+1)*100)}</div>
+  <h2>Leading this month</h2><div class="card" style="padding-block:4px"><table style="font-size:16px"><tr><th></th><th>C</th><th>M</th><th style="width:76px">Leader</th></tr>${cat.map(([t,v,f])=>{const w=v[0]==v[1]?'':P[+(v[1]>v[0])];return`<tr><td style="padding-block:11px">${t}</td><td>${f(v[0])}</td><td>${f(v[1])}</td><td class="${w}">${w?`<i class="dot"></i><b>${w}</b>`:'Tie'}</td></tr>`}).join('')}</table></div>
+  <h2>Past months</h2>${[1,0].map(j=>{const[x,y,t]=ms[j],v=P.map(w=>tot(w,x,y)),w=P[+(v[1]>v[0])];return`<div class="card row"><div class="grow"><h3>${t}</h3><p class="mut">C ${n(v[0])}, M ${n(v[1])}</p></div><span class="${w}" style="font-weight:700"><i class="dot"></i>${v[0]==v[1]?'Tie':w+' won by '+Math.abs(v[0]-v[1])}</span></div>`}).join('')}${note}`;
+}
+
+/* ---------- render + events ---------- */
+const IC={log:'<path d="M5 4h14v17H5zM9 2.500h6v3H9zM8.500 13l2.500 2.500 4.500-5"/>',quizzes:'<circle cx="12" cy="12" r="9.500"/><path d="M9 9.500a3 3 0 1 1 4.300 2.700c-.9.500-1.300 1-1.300 2M12 17v.200"/>',metrics:'<path d="M4 20V11M10 20V4M16 20v-7M21 20V8"/>',summary:'<circle cx="12" cy="12" r="9.500"/><circle cx="12" cy="12" r="5"/>'};
+function draw(top){
+  app.innerHTML={log,quizzes,metrics,summary}[S.tab]();
+  el('nav').innerHTML=[['log','Daily log'],['quizzes','Quizzes'],['metrics','Metrics'],['summary','Summary']].map(([k,t])=>`<button data-a="tab" data-v="${k}" ${S.tab==k?'aria-current="page"':''}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>${t}</button>`).join('');
+  el('tip').style.display='none';if(top)scrollTo(0,0);save();
+}
+function finish(){const z=S.qz;edit(S.who,T)[z.k]={a:z.a,s:Math.max(1,Math.round((Date.now()-z.t)/1e3)),h:nyHour()};S.qz=null}
+const step=v=>{const z=S.qz;z.a.push(v)};
+let sure=0;
+const go={
+  who(v){if(v!=S.who){S.qz=null;S.who=v}},tab(v){S.tab=v;history.replaceState(null,'','#'+v);draw(1);return 1},day(v){S.day=+v},
+  ex(v){const d=edit(S.who,S.day);d.ex=+v;if(d.ex&&!d.sp.length)d.sp=[['','']]},
+  add(){edit(S.who,S.day).sp.push(['',''])},rm(v){const d=edit(S.who,S.day);d.sp.splice(+v,1);if(!d.sp.length)d.sp=[['','']]},
+  bf(){const d=edit(S.who,S.day);d.bf=+!d.bf},ml(){const d=edit(S.who,S.day);d.ml=+!d.ml},
+  tk(v){const d=edit(S.who,S.day);d.tk[v][1]=+!d.tk[v][1]},pause(){const d=edit(S.who,S.day);d.pause=+!d.pause},
+  start(v){S.qz={k:v,i:0,a:[],r:0,t:Date.now()}},quit(){S.qz=null},reveal(){S.qz.r=1},
+  self(v){step(+v);const z=S.qz;if(z.i==4)finish();else{z.i++;z.r=0}},
+  opt(v){const z=S.qz;z.c=+v;z.r=1;step(+(+v==MQ[z.i][3]))},next(){const z=S.qz;if(z.i==4)finish();else{z.i++;z.r=0}},
+  pct(v){S.pct=+v},per(v){S.per=v;S.off=0},off(v){S.off+=+v},
+  pick(v,b){const k=+b.dataset.k;edit(S.who,S.day).sp[k][0]=v;draw();const m=el('mn'+k);if(m&&!m.value)m.focus();return 1},
+  reset(v,b){if(!sure){sure=1;b.textContent='Tap again to erase your changes';return 1}sure=0;S={who:'C',tab:S.tab,day:T,per:'Month',off:0,ov:{},qz:null}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled){if(!go[b.dataset.a](b.dataset.v,b)){const f=b.dataset.a,v=b.dataset.v;draw(['start','quit','self','next'].includes(f));document.querySelector(`[data-a="${f}"]${v!=null?`[data-v="${v}"]`:''}`)?.focus({preventScroll:true})}}
+  if(!e.target.closest('.sport'))document.querySelectorAll('.list').forEach(l=>l.hidden=true)});
+const opts=(k,q)=>{const l=el('ls'+k);q=q.trim().toLowerCase();const r=SPORTS.filter(s=>s.toLowerCase().includes(q));l.innerHTML=r.length?r.map(s=>`<button data-a="pick" data-k="${k}" data-v="${s}">${s}</button>`).join(''):'<p class="mut" style="padding:12px 14px">No match. Your own name will be saved.</p>';l.hidden=false};
+app.addEventListener('focusin',e=>{const k=e.target.dataset.sp;document.querySelectorAll('.list').forEach(l=>{if(l.id!='ls'+k&&!l.contains(e.target))l.hidden=true});if(k!=null){e.target.select();opts(k,'')}});
+app.addEventListener('input',e=>{const t=e.target,x=t.dataset,d=edit(S.who,S.day);
+  if(x.sp!=null){d.sp[x.sp][0]=t.value;opts(x.sp,t.value)}
+  if(x.mn!=null){t.value=t.value.replace(/\D/g,'').slice(0,3);d.sp[x.mn][1]=t.value;el('mt').textContent=sum(d.sp.map(s=>+s[1]||0))+' min total'}
+  if(x.tk!=null){d.tk[x.tk][0]=t.value;el('dp').textContent=sum(Object.values(parts(d)))}
+  save()});
+const tip=e=>{const t=e.target.closest?.('[data-t]'),b=el('tip');if(!t){b.style.display='none';return}b.textContent=t.dataset.t;b.style.display='block';b.style.left=Math.max(8,Math.min(innerWidth-b.offsetWidth-8,e.clientX-b.offsetWidth/2))+'px';b.style.top=Math.max(8,e.clientY-b.offsetHeight-16)+'px'};
+addEventListener('pointermove',tip);addEventListener('pointerdown',tip);addEventListener('scroll',()=>el('tip').style.display='none',{passive:true});
+let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!=lw){lw=innerWidth;if(S.tab=='metrics')draw()}});
+setInterval(()=>{const t=el('tm');if(t&&S.qz)t.textContent=mmss((Date.now()-S.qz.t)/1e3)},1000);
+const hash=()=>{const h=location.hash.slice(1);if(TABS.includes(h))S.tab=h};
+addEventListener('hashchange',()=>{hash();draw(1)});
+const boot=d=>{try{const o=d&&d.ov?d:JSON.parse(localStorage.getItem(KEY));if(o&&o.ov)S={...S,...o}}catch(e){}hash();draw()};
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
