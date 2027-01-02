@@ -23,7 +23,7 @@ const SPORTS = 'Running,Treadmill,Trail running,Track running,Walking,Hiking,Cyc
 const el = id => document.getElementById(id), app = el('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const blank = () => ({ ex: null, bf: false, ml: false, dn: false, pause: false, sp: [], xt: [], tk: [0, 1, 2].map(() => ({ title: '', done: false })), quiz: 0 });
-let played = { ready: () => false }, qz = null, busy = false, quizMsg = '', review = null;
+let played = { ready: () => false }, qz = null, busy = false, quizMsg = '', review = null, statsError = false;
 const MAX = 112; // most points in one day
 let me = null, tab = 'log', day = today(), week = monday(day), seen = day, days = {}, status = '', loadId = 0;
 const D = d => days[d] || (days[d] = blank());
@@ -147,7 +147,7 @@ function log() {
    ${open && d.xt.length < 5 ? '<button class="link" data-a="xadd">Add an optional task</button>' : ''}</div></div>`}
   <div class="card row"><div class="grow"><h3>Use a pause day</h3><p class="mut">For busy or sick days. ${3 - used} of 3 left ${monthStart(day) === monthStart(t) ? 'this month' : 'in ' + fmt(day, { month: 'long' })}.</p></div><button class="sw" role="switch" data-a="pause" aria-checked="${d.pause}" ${!open || (!d.pause && used >= 3) ? 'disabled' : ''} aria-label="Pause this day"></button></div>`;
 }
-const soon = t => () => head(t) + '<div class="card"><h3>Coming soon</h3><p class="mut">This tab is not built yet. Your Daily log and quizzes are already counting.</p></div>';
+const chart = t => () => Stats.ready() ? Stats[t.toLowerCase()]() : head(t) + (statsError ? '<div class="card"><h3>Could not load this tab</h3><p class="mut" style="margin:6px 0 14px">Check your connection and try again.</p><button class="big" data-a="stats">Try again</button></div>' : '<p class="mut">Loading…</p>');
 
 const ul = (...x) => `<ul class="rules">${x.map(t => `<li>${t}</li>`).join('')}</ul>`;
 function guide() {
@@ -213,15 +213,29 @@ async function act(fn) {
 }
 async function advance() { if (qz.i === 4) { qz = null; await load(); } else { qz.i++; qz.answer = qz.result = qz.v = null; } }
 setInterval(() => { const e = el('tm'); if (e && qz) e.textContent = mmss(elapsed()); }, 1000);
-const SCREENS = { log, quizzes, metrics: soon('Metrics'), summary: soon('Summary'), guide };
+const SCREENS = { log, quizzes, metrics: chart('Metrics'), summary: chart('Summary'), guide };
 const IC = { log: '<path d="M5 4h14v17H5zM9 2.5h6v3H9zM8.5 13l2.5 2.5 4.500-5"/>', quizzes: '<circle cx="12" cy="12" r="9.5"/><path d="M9 9.5a3 3 0 1 1 4.3 2.7c-.9.5-1.3 1-1.3 2M12 17v.2"/>', metrics: '<path d="M4 20V11M10 20V4M16 20v-7M21 20V8"/>', summary: '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5"/>', guide: '<path d="M12 6.500C10 4.800 7 4.500 3.500 4.500v14c3.500 0 6.500.3 8.500 2 2-1.700 5-2 8.500-2v-14c-3.500 0-6.500.3-8.500 2zM12 6.500v14"/>' };
 function draw() {
   if (!me) return;
+  el('tip').style.display = 'none';
   app.innerHTML = SCREENS[tab]();
   document.querySelector('nav').hidden = false;
   el('nav').innerHTML = [['log', 'Daily log'], ['quizzes', 'Quizzes'], ['metrics', 'Metrics'], ['summary', 'Summary'], ['guide', 'Instructions']].map(([k, t]) => `<button data-a="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ''}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>${t}</button>`).join('');
 }
+// Metrics and Summary load when opened, after the Daily log has finished saving.
+const usesStats = () => tab === 'metrics' || tab === 'summary';
+async function loadStats() {
+  statsError = false;
+  try {
+    for (let k = 0; k < 20 && (dirty.size || saving); k++) { flush(); await new Promise(r => setTimeout(r, 150)); }
+    const who = me, x = await rpc('stats');
+    if (me !== who) return;
+    Stats.set(x);
+  } catch (e) { console.error(e); statsError = !Stats.ready(); }
+  if (usesStats()) draw();
+}
 async function reload() {
+  if (usesStats()) loadStats();
   try { await load(); draw(); } catch (e) {
     console.error(e);
     app.innerHTML = head('Daily log') + '<div class="card"><h3>Could not load your log</h3><p class="mut" style="margin:6px 0 14px">Check your connection and try again.</p><button class="big" data-a="reload">Try again</button></div>';
@@ -230,7 +244,9 @@ async function reload() {
 
 /* ---------- events ---------- */
 const go = {
-  tab(v) { tab = v; review = null; draw(); scrollTo(0, 0); return 1; },
+  tab(v) { tab = v; review = null; draw(); scrollTo(0, 0); if (usesStats()) loadStats(); return 1; },
+  stats() { loadStats(); draw(); return 1; },
+  per(v) { Stats.per(v); }, off(v) { Stats.off(v); }, pct(v) { Stats.pct(v); },
   day(v) { day = v; },
   week(v) { week = addDays(monday(today()), -7 * v); day = +v ? addDays(week, 6) : today(); },
   ex(v) { const d = D(day); d.ex = v === '1'; if (d.ex && !d.sp.length) d.sp.push({ sport: '', minutes: '' }); saveLog(day, 'ex'); },
@@ -320,5 +336,5 @@ async function start() {
   }
   await reload();
 }
-db.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && me) { me = null; days = {}; dirty.clear(); status = ''; tab = 'log'; qz = review = null; quizMsg = ''; login(); } });
+db.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && me) { me = null; days = {}; dirty.clear(); status = ''; tab = 'log'; qz = review = null; quizMsg = ''; Stats.clear(); login(); } });
 start();
