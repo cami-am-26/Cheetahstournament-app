@@ -32,16 +32,16 @@ A playful monthly competition for two partners with opposite energy cycles. Each
 
 ## Points
 
-Up to 112 a day, plus up to 10 bonus points a week.
+Up to 100 a day, plus up to 10 bonus points a week.
 
 | Activity | Points | Rule |
 |---|---|---|
-| Exercise | 30 | 30 or more minutes in the day |
+| Exercise | 20 | 30 or more minutes in the day |
 | Trivia | 15 | 5 questions |
 | Math | 15 | 5 questions |
 | Tasks | 15 | All 3 completed, otherwise 0 |
-| Lunch | 12 | Cooked for your household |
-| Dinner | 12 | Cooked for your household |
+| Lunch | 11 | Cooked for your household |
+| Dinner | 11 | Cooked for your household |
 | Breakfast | 8 | Cooked for your household |
 | Early trivia | 5 | All 5 trivia questions finished before noon |
 
