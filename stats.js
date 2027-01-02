@@ -6,17 +6,20 @@ const P=['C','M'],LV=['Easy','Easy','Medium','Medium','Hard'],TOP=['Pop culture'
 const ACT=[['ex','Exercise'],['tr','Trivia'],['ma','Math'],['me','Meals'],['ta','Tasks']];
 const S={per:'Month',off:0,pct:0};
 let T=0,launch,base,weeks,months,ms;
-const blank=()=>({pause:0,ex:0,sp:[],bf:0,ml:0,dn:0,tk:[[0,0],[0,0],[0,0]],tr:null,ma:null,p:{ex:0,tr:0,ma:0,me:0,ta:0}});
+const blank=()=>({pause:0,ex:0,sp:[],bf:0,ml:0,dn:0,tk:[[0,0],[0,0],[0,0]],tr:null,ma:null,p:{ex:0,tr:0,ea:0,ma:0,me:0,ta:0}});
 const gap=(a,b)=>Math.round((utc(b)-utc(a))/864e5),day=i=>addDays(launch,i),wd=i=>(utc(day(i)).getUTCDay()+6)%7;
 const date=i=>({getDate:()=>+day(i).slice(8)}),fmt=(i,o={month:'short',day:'numeric'})=>utc(day(i)).toLocaleDateString('en-US',{timeZone:'UTC',...o});
 const sum=a=>a.reduce((x,y)=>x+y,0),D=(w,i)=>base[w][i]||blank(),parts=d=>d.p;
+// The 5 points for finishing trivia before noon are shown on their own line.
+const early=(p,q)=>{const ea=q&&q.hour<12?5:0;return{...p,tr:p.tr-ea,ea}};
+const SRC=[...ACT.slice(0,2),['ea','Trivia before noon'],...ACT.slice(2)];
 function set(x){
   launch=x.launch;T=gap(launch,x.today);base={C:[],M:[]};weeks={};months=x.months;ms=[];
   for(const d of x.days){
     const quiz=q=>q&&{a:q.correct.map(Number),s:q.seconds,h:+q.hour,t:q.topics};
     // A paused day counts for nothing, so what was logged on it is left out.
     base[d.player][gap(launch,d.day)]=d.paused?{...blank(),pause:1}:{pause:0,ex:+(d.points.ex>0),sp:d.sports,bf:+d.breakfast,ml:+d.lunch,dn:+d.dinner,
-      tk:[0,1,2].map(k=>[0,+(k<d.tasks_done)]),tr:quiz(d.quizzes.trivia),ma:quiz(d.quizzes.math),p:d.points};
+      tk:[0,1,2].map(k=>[0,+(k<d.tasks_done)]),tr:quiz(d.quizzes.trivia),ma:quiz(d.quizzes.math),p:early(d.points,d.quizzes.trivia)};
   }
   for(const w of x.weeks)weeks[w.player+gap(launch,w.end)]=w.bonus;
   for(let a=launch;a<=x.today;a=nextMonth(a)){const m=utc(a).toLocaleDateString('en-US',{timeZone:'UTC',month:'long'});
@@ -82,7 +85,7 @@ function metrics(){
   const wk=[];for(let i=a;i<=b;i++)if(wd(i)==6&&i<T)wk.push([Math.max(0,i-6),i]);
   const wr=[['Days won',win(ix.filter(i=>i<T).map(i=>[i,i]))]];if(per=='Month'||per=='History')wr.push(['Weeks won',win(wk)]);if(per=='History')wr.push(['Months won',win(ms.filter(x=>x[4]))]);
   // sources
-  const src=P.map(w=>{const o={};ACT.forEach(([k])=>o[k]=sum(days(w).map(d=>parts(d)[k])));o.bo=sum(ix.map(i=>bonus(w,i)));return o}),AB=[...ACT,['bo','Weekly bonus']],sx=Math.max(...T2,1);
+  const src=P.map(w=>{const o={};SRC.forEach(([k])=>o[k]=sum(days(w).map(d=>parts(d)[k])));o.bo=sum(ix.map(i=>bonus(w,i)));return o}),AB=[...SRC,['bo','Weekly bonus']],sx=Math.max(...T2,1);
   // engagement
   const E=P.map(w=>eng(w,a,b)),pc=x=>x==null?'Paused':Math.round(x*100)+'%';
   const cal=w=>{const h=per=='History'?16:per=='Day'?40:26,mx=w=='C'?'255,69,58':'47,140,255';let s=DN.map(x=>`<span>${x[0]}</span>`).join('')+'<i></i>'.repeat(wd(a));ix.forEach(i=>{const k=acts(D(w,i)),v=k?sum(k):0;s+=`<i style="--h:${h}px;background:${k?`rgba(${mx},${[.1,.26,.42,.6,.8,1][v]})`:'repeating-linear-gradient(45deg,#48484a 0 3px,#1c1c1e 3px 6px)'}" data-t="${w}, ${fmt(i)}\n${k?v+' of 5 activities':'Paused'}">${per=='History'?'':date(i).getDate()}</i>`});return`<div><div class="lab ${w}" style="margin:8px 0 6px"><i class="dot"></i>${w}</div><div class="cal">${s}</div></div>`};
@@ -134,7 +137,7 @@ function summary(){
   const room=(w,x,y)=>{let s=0;for(let i=x;i<=y;i++)s+=D(w,i).pause?0:MAX;return s||1};
   const end=nextMonth(m0[5]),left=gap(day(T),end)-1;
   const mini=(t,x,y)=>{const v=P.map(w=>tot(w,x,y));return`<div class="card" style="padding:14px 12px"><h3>${t}</h3><div class="row" style="margin-top:10px;gap:8px;white-space:nowrap">${ring(56,7,P.map((w,k)=>[w,v[k]/room(w,x,y)]))}<div>${P.map((w,k)=>`<div class="${w}"><i class="dot"></i>${w} <b class="num">${v[k]}</b></div>`).join('')}</div></div></div>`};
-  const cat=[...ACT.map(([k,t])=>[t,P.map(w=>{let s=0;for(let i=a;i<=b;i++)s+=parts(D(w,i))[k];return s}),n]),['Engagement',P.map(w=>Math.round(eng(w,a,b)*100)),x=>x+'%']];
+  const cat=[...SRC.map(([k,t])=>[t,P.map(w=>{let s=0;for(let i=a;i<=b;i++)s+=parts(D(w,i))[k];return s}),n]),['Engagement',P.map(w=>Math.round(eng(w,a,b)*100)),x=>x+'%']];
   const past=ms.slice(0,-1).reverse().map(x=>{const v=P.map(w=>months.find(y=>y.player===w&&y.month===x[5]).total),w=P[+(v[1]>v[0])];return`<div class="card row"><div class="grow"><h3>${x[2]} ${x[3]}</h3><p class="mut">C ${n(v[0])}, M ${n(v[1])}</p></div>${x[4]?`<span class="${v[0]==v[1]?'':w}" style="font-weight:700">${v[0]==v[1]?'Tie, you both won':`<i class="dot"></i>${w} won by ${n(Math.abs(v[0]-v[1]))}`}</span>`:'<span class="mut">Closes tonight</span>'}</div>`}).join('');
   return head(dd?`${L} leads ${name} by ${n(dd)} ${dd==1?'point':'points'}`:`${name} is tied`)+`<div class="card hero">${ring(158,21,P.map((w,k)=>[w,m[k]/room(w,a,b)]))}<div>${P.map((w,k)=>`<div class="${w}"><span class="mut">${w}</span><div class="num">${n(m[k])}</div></div>`).join('')}</div></div>
   <p class="mut" style="margin:-2px 4px 12px">Rings show points earned out of those available so far, without pause days. ${left?`${left} ${left==1?'day':'days'} left after today`:'Today is the last day'}, and the winner is announced on ${utc(addDays(end,1)).toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric'})}.</p>

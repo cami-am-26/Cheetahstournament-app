@@ -1,5 +1,5 @@
 :root{--card:#1c1c1e;--up:#2c2c2e;--line:#38383a;--ink:#fff;--mut:#a1a1a8;--C:#ff453a;--M:#2f8cff;--Cd:#4a1a18;--Md:#122f55;--go:#a6ff00;
---ex:#199e70;--tr:#c98500;--ma:#9085e9;--me:#d55181;--ta:#0a9fb5;--bo:#8e8e93;--num:ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+--ex:#199e70;--tr:#c98500;--ea:#ffd27a;--ma:#9085e9;--me:#d55181;--ta:#0a9fb5;--bo:#8e8e93;--num:ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color-scheme:dark;background:#000;color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 #app{max-width:520px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom))}
