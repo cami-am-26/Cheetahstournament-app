@@ -1,6 +1,6 @@
 # Cheetah's tournament
 
-A playful monthly competition for two partners with opposite energy cycles. Each player earns points for exercise, quizzes, cooking for the other and finishing personal tasks. The app should motivate, never punish: nothing takes points away.
+A playful monthly competition for two partners with opposite energy cycles. Each player earns points for exercise, quizzes, cooking for the household and finishing personal tasks. The app should motivate, never punish: nothing takes points away.
 
 **Status:** launched on January 1, 2027 with login, Daily log, Quizzes and Instructions. Next: Summary and Metrics.
 
@@ -40,9 +40,9 @@ Up to 112 a day, plus up to 10 bonus points a week.
 | Trivia | 15 | 5 questions |
 | Math | 15 | 5 questions |
 | Tasks | 15 | All 3 completed, otherwise 0 |
-| Lunch | 12 | Cooked for your partner |
-| Dinner | 12 | Cooked for your partner |
-| Breakfast | 8 | Cooked for your partner |
+| Lunch | 12 | Cooked for your household |
+| Dinner | 12 | Cooked for your household |
+| Breakfast | 8 | Cooked for your household |
 | Early trivia | 5 | All 5 trivia questions finished before noon |
 
 Each quiz has 2 easy (2 points), 2 medium (3 points) and 1 hard (5 points) question. Only correct answers earn points.
@@ -68,7 +68,7 @@ Before January 2, 2027, lunch and dinner were one entry. Those entries count as 
    - Engagement: activities completed, active days, tasks and quiz questions completed, own improvement
    - Exercise: days and minutes, minutes by sport (minutes or %)
    - Quizzes: time spent on each, correct answers by difficulty and topic, time trivia is finished
-   - Home: meals cooked for each other
+   - Home: meals cooked for the household
 4. **Summary:** monthly leader, today, this week, leader by category, past winners.
 5. **Instructions:** all the rules. Update this tab when a rule changes.
 
