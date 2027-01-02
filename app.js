@@ -22,12 +22,12 @@ const canEdit = d => { const t = today(), a = addDays(monday(d), 7), b = nextMon
 const SPORTS = 'Running,Treadmill,Trail running,Track running,Walking,Hiking,Cycling,Indoor cycling,Mountain biking,Pool swimming,Open water swimming,Triathlon,Strength,HIIT,Cardio,Yoga,Pilates,Elliptical,Stair stepper,Indoor rowing,Rowing,Tennis,Pickleball,Padel,Badminton,Squash,Racquetball,Table tennis,Basketball,Soccer,Volleyball,Golf,Boxing,Climbing,Bouldering,Skiing,Snowboarding,Ice skating,Kayaking,Surfing,Jump rope,Mobility'.split(',');
 const el = id => document.getElementById(id), app = el('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const blank = () => ({ ex: null, bf: false, ml: false, dn: false, pause: false, sp: [], xt: [], tk: [0, 1, 2].map(() => ({ title: '', done: false })), quiz: 0 });
+const blank = () => ({ ex: null, bf: false, ml: false, dn: false, pause: false, sp: [], xt: [], tk: [0, 1, 2].map(() => ({ title: '', done: false })), tr: 0, early: 0, ma: 0 });
 let played = { ready: () => false }, qz = null, busy = false, quizMsg = '', review = null, statsError = false;
 const MAX = 112; // most points in one day
 let me = null, tab = 'log', day = today(), week = monday(day), seen = day, days = {}, status = '', loadId = 0;
 const D = d => days[d] || (days[d] = blank());
-const parts = d => d.pause ? { ex: 0, me: 0, ta: 0, quiz: 0 } : { ex: d.ex ? 30 : 0, me: d.bf * 8 + d.ml * 12 + d.dn * 12, ta: d.tk.every(t => t.done && t.title.trim()) ? 15 : 0, quiz: d.quiz };
+const parts = d => d.pause ? { ex: 0, me: 0, ta: 0, quiz: 0 } : { ex: d.ex ? 30 : 0, me: d.bf * 8 + d.ml * 12 + d.dn * 12, ta: d.tk.every(t => t.done && t.title.trim()) ? 15 : 0, quiz: d.tr + d.early + d.ma };
 const total = d => Object.values(parts(d)).reduce((a, b) => a + b, 0);
 const minutes = d => d.sp.reduce((a, s) => a + (+s.minutes || 0), 0);
 
@@ -55,7 +55,7 @@ async function load() {
   sports.sort((a, b) => a.id - b.id).forEach(r => D(r.day).sp.push({ id: r.id, sport: r.sport, minutes: String(r.minutes) }));
   tasks.forEach(r => D(r.day).tk[r.position - 1] = { title: r.title, done: r.done });
   extras.filter(r => r.title).sort((a, b) => a.position - b.position).forEach(r => D(r.day).xt.push({ position: r.position, title: r.title, done: r.done }));
-  scores.forEach(r => D(r.day).quiz = r.trivia + r.early_trivia + r.math);
+  scores.forEach(r => Object.assign(D(r.day), { tr: r.trivia, early: r.early_trivia, ma: r.math }));
 }
 
 /* ---------- save: one request at a time, only what changed ---------- */
@@ -145,6 +145,7 @@ function log() {
    <div class="extra"><h3>Optional tasks</h3><p class="mut">Extra things you want to do. They earn no points.</p>
    ${d.xt.map((t, k) => `<div class="task opt3"><input id="xt${k}" data-xt="${k}" value="${esc(t.title)}" placeholder="Optional task" maxlength="80" aria-label="Optional task ${k + 1}" ${off}><button class="chk" role="checkbox" data-a="xt" data-v="${k}" aria-checked="${t.done}" aria-label="Optional task ${k + 1} done" ${off}><i>${tick}</i>Done</button><button class="x" data-a="xrm" data-v="${k}" aria-label="Remove optional task ${k + 1}" ${off}>×</button></div>`).join('')}
    ${open && d.xt.length < 5 ? '<button class="link" data-a="xadd">Add an optional task</button>' : ''}</div></div>`}
+  ${d.pause ? '' : `<div class="card"><h3>Quizzes</h3><p class="mut">Filled in for you when you finish them.</p>${[['Trivia', d.tr, 15], ['Trivia finished before noon', d.early, 5], ['Math', d.ma, 15]].map(([n, v, max]) => `<div class="row meal"><span class="grow">${n}</span>${pt(v, max)}</div>`).join('')}</div>`}
   <div class="card row"><div class="grow"><h3>Use a pause day</h3><p class="mut">For busy or sick days. ${3 - used} of 3 left ${monthStart(day) === monthStart(t) ? 'this month' : 'in ' + fmt(day, { month: 'long' })}.</p></div><button class="sw" role="switch" data-a="pause" aria-checked="${d.pause}" ${!open || (!d.pause && used >= 3) ? 'disabled' : ''} aria-label="Pause this day"></button></div>`;
 }
 const chart = t => () => Stats.ready() ? Stats[t.toLowerCase()]() : head(t) + (statsError ? '<div class="card"><h3>Could not load this tab</h3><p class="mut" style="margin:6px 0 14px">Check your connection and try again.</p><button class="big" data-a="stats">Try again</button></div>' : '<p class="mut">Loading…</p>');
@@ -188,7 +189,7 @@ const reviewList = () => '<button class="link" data-a="unreview">‹ Back to qui
 function quizCard(k) {
   const a = played[me + k], done = a && a.finished_at, on = me === 'C' ? 'M' : 'C', o = played[on + k], right = done ? a.marks.filter(Boolean).length : 0;
   return `<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">${NAME[k]}</h2><p class="mut">${k === 'trivia' ? '5 questions, answered out loud' : '4 high school and 1 GMAT style, multiple choice'}</p></div>${done ? `<span class="num" style="font-size:30px">${a.points}</span><span class="mut">pts</span>` : ''}</div>
-  ${done ? `<div class="steps" style="margin:14px 0">${bars(a.marks)}</div><p>${right} of 5 correct in ${mmss(a.duration_seconds)}, finished at ${clock(a.finished_at)}.</p><p class="mut">${k === 'trivia' ? (a.early ? 'Includes +5 for finishing before noon. ' : 'Finished after noon, so no early bonus. ') : ''}${right < 5 ? 'Missed questions come back next month.' : 'A perfect round.'}</p>${k === 'math' ? `<button class="big alt" style="margin-top:14px" data-a="review" ${busy ? 'disabled' : ''}>Review my answers</button>` : ''}`
+  ${done ? `<div class="steps" style="margin:14px 0">${bars(a.marks)}</div><p>${right} of 5 correct in ${mmss(a.duration_seconds)}, finished at ${clock(a.finished_at)}.</p><p class="mut">${k === 'trivia' ? (a.early ? `<span class="pts on">${a.points - 5} for your answers + 5 for finishing before noon</span><br>` : 'Finished after noon, so no early bonus. ') : ''}${right < 5 ? 'Missed questions come back next month.' : 'A perfect round.'}</p>${k === 'math' ? `<button class="big alt" style="margin-top:14px" data-a="review" ${busy ? 'disabled' : ''}>Review my answers</button>` : ''}`
     : D(today()).pause ? '<p class="mut" style="margin-top:12px">Today is paused.</p>'
     : !played.ready(k) ? '<p class="mut" style="margin-top:12px">There are no questions for today yet.</p>'
     : `<ul class="mut" style="padding-left:18px;margin:12px 0 16px"><li>Up to 15 points</li><li>${k === 'trivia' ? '+5 if you finish before noon, New York time' : 'Any time today, aim for under 10 minutes'}</li><li>The timer keeps running if you close it. Finish before midnight to earn points.</li></ul><button class="big" data-a="start" data-v="${k}" ${busy ? 'disabled' : ''}>${a ? 'Continue' : 'Start'} ${k}</button>`}
