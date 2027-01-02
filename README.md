@@ -2,7 +2,7 @@
 
 A playful monthly competition for two partners with opposite energy cycles. Each player earns points for exercise, quizzes, cooking for the household and finishing personal tasks. The app should motivate, never punish: nothing takes points away.
 
-**Status:** launched on January 1, 2027 with login, Daily log, Quizzes and Instructions. Next: Summary and Metrics.
+**Status:** launched on January 1, 2027 with all five tabs: Daily log, Quizzes, Metrics, Summary and Instructions.
 
 | Player | Color |
 |---|---|
@@ -16,7 +16,7 @@ A playful monthly competition for two partners with opposite energy cycles. Each
 
 ## Files
 
-- `index.html`, `app.js`, `styles.css`: the app. `vendor/` holds the Supabase library.
+- `index.html`, `app.js`, `styles.css`: the app. `stats.js` draws Metrics and Summary. `vendor/` holds the Supabase library.
 - `supabase/migrations/`: the database tables, permissions and point rules.
 - `mockup.html`: the approved clickable mockup. Open it in a browser. All data is invented, "today" is fixed at December 30, 2026, and changes stay in that browser.
 - `README.md`: this file, the source of truth for the build.
@@ -79,6 +79,8 @@ Before January 2, 2027, lunch and dinner were one entry. Those entries count as 
 - Daily log entries can be corrected through the Monday after the week ends.
 - Entries for a month close at the end of the 1st of the next month. The winner is announced on the 2nd. In a tie, both win. Scores restart from 0 each month.
 - A weekly bonus counts in the month when that week ends.
+- Scores start on January 1, 2027. The December 2026 test days stay in the database but never count. January 1-3 is not a full week, so it has no weekly bonuses, and the next week's improvement is compared only with those days.
+- What was logged on a paused day is left out of Metrics.
 - Each player has 3 pause days a month. A pause day earns no points and lowers that week's exercise target by one (5 of 7 becomes 4 of 6). Improvement uses the average per day that wasn't paused.
 - Engagement counts 5 activities a day: exercise, trivia, math, at least one meal, all 3 tasks. Quizzes count when finished, even with wrong answers. Paused days are left out.
 - Entries rely on honesty. Both players can see everything.
@@ -104,7 +106,7 @@ Before January 2, 2027, lunch and dinner were one entry. Those entries count as 
 - [x] Plan the data and test the point rules
 - [x] Set up GitHub, Supabase and Vercel
 - [x] Build logins, Daily log and Quizzes
-- [ ] Build Summary and Metrics
+- [x] Build Summary and Metrics
 - [x] Write and check the first month of questions
 - [x] Run a 2-day trial and launch
 - [ ] Review after one month
