@@ -2,7 +2,7 @@
 
 A playful monthly competition for two partners with opposite energy cycles. Each player earns points for exercise, quizzes, cooking for the other and finishing personal tasks. The app should motivate, never punish: nothing takes points away.
 
-**Status:** online with login, Daily log and Quizzes. Next: 2-day test, launch on January 1, 2027, then Summary and Metrics.
+**Status:** launched on January 1, 2027 with login, Daily log, Quizzes and Instructions. Next: Summary and Metrics.
 
 | Player | Color |
 |---|---|
@@ -32,7 +32,7 @@ A playful monthly competition for two partners with opposite energy cycles. Each
 
 ## Points
 
-Up to 100 a day, plus up to 10 bonus points a week.
+Up to 112 a day, plus up to 10 bonus points a week.
 
 | Activity | Points | Rule |
 |---|---|---|
@@ -40,11 +40,14 @@ Up to 100 a day, plus up to 10 bonus points a week.
 | Trivia | 15 | 5 questions |
 | Math | 15 | 5 questions |
 | Tasks | 15 | All 3 completed, otherwise 0 |
-| Lunch or dinner | 12 | Cooked for your partner, once a day |
+| Lunch | 12 | Cooked for your partner |
+| Dinner | 12 | Cooked for your partner |
 | Breakfast | 8 | Cooked for your partner |
 | Early trivia | 5 | All 5 trivia questions finished before noon |
 
 Each quiz has 2 easy (2 points), 2 medium (3 points) and 1 hard (5 points) question. Only correct answers earn points.
+
+Before January 2, 2027, lunch and dinner were one entry. Those entries count as lunch (`lunch_or_dinner` in the database).
 
 **Weekly bonuses**
 
@@ -53,11 +56,13 @@ Each quiz has 2 easy (2 points), 2 medium (3 points) and 1 hard (5 points) quest
 
 ## Tabs
 
-1. **Daily log:** exercise yes/no with sports and minutes, breakfast, lunch or dinner, 3 tasks, pause day. Blank means not done.
+1. **Daily log:** exercise yes/no with sports and minutes, breakfast, lunch, dinner, 3 tasks, up to 5 optional tasks without points, pause day. Blank means not done.
 2. **Quizzes**
    - **Trivia:** say the answer aloud, reveal it, then mark yourself right or wrong.
    - **Math:** multiple choice, graded by the app. 4 high school questions and 1 GMAT style.
    - Both are timed, with no time limit.
+   - A back button shows earlier questions. Answers can't be changed.
+   - After finishing math, the player can review every question with its explanation.
 3. **Metrics:** by day, week, month and history. Percentages appear beside or instead of totals where useful.
    - Competition: total points, wins, where points came from (points or %)
    - Engagement: activities completed, active days, tasks and quiz questions completed, own improvement
@@ -65,6 +70,7 @@ Each quiz has 2 easy (2 points), 2 medium (3 points) and 1 hard (5 points) quest
    - Quizzes: time spent on each, correct answers by difficulty and topic, time trivia is finished
    - Home: meals cooked for each other
 4. **Summary:** monthly leader, today, this week, leader by category, past winners.
+5. **Instructions:** all the rules. Update this tab when a rule changes.
 
 ## Rules
 
@@ -96,10 +102,11 @@ Each quiz has 2 easy (2 points), 2 medium (3 points) and 1 hard (5 points) quest
 - [x] Define the app
 - [x] Clickable mockup
 - [x] Plan the data and test the point rules
-- [ ] Set up GitHub, Supabase and Vercel
-- [ ] Build logins and Daily log, then Quizzes, Summary and Metrics
-- [ ] Write and check the first month of questions
-- [ ] Launch and run a 2-day trial
+- [x] Set up GitHub, Supabase and Vercel
+- [x] Build logins, Daily log and Quizzes
+- [ ] Build Summary and Metrics
+- [x] Write and check the first month of questions
+- [x] Run a 2-day trial and launch
 - [ ] Review after one month
 
 ## Later
